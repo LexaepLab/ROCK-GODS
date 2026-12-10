@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b070c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ROCK GODS</title>
+<meta name="claude:search" content="Prototipo jugable de ROCK GODS, un juego musical vertical para móvil tipo Guitar Hero con cinco carriles. Elige a Baco o Anubis, toca una pista original o tus propias canciones y enfréntate al otro dios en un duelo de tres rondas contra la IA. Incluye combos, multiplicadores, habilidades especiales, calibración de latencia y recompensas guardadas.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="probe"></div>
+<button id="pauseBtn" class="hidden" aria-label="Pausa">❚❚</button>
+<button id="powerBtn" class="hidden" aria-label="Activar habilidad">PODER</button>
+
+<!-- MENÚ PRINCIPAL -->
+<section id="s-menu" class="screen">
+  <div class="wrap">
+    <div class="logo"><span class="rg chrome">ROCK <span class="fire">GODS</span></span><span class="sub">EL ASCENSO DE LOS DIOSES DEL ROCK</span></div>
+    <div class="profile" id="profile"></div>
+    <button class="menu-btn primary" data-go="battle"><span><b>BATALLA</b><small>Duelo de 3 rondas contra un dios controlado por IA</small></span><span class="arr">›</span></button>
+    <button class="menu-btn" data-go="arcade"><span><b>ARCADE</b><small>Toca libre: pista demo o tus canciones</small></span><span class="arr">›</span></button>
+    <button class="menu-btn" data-go="library"><span><b>MI MÚSICA</b><small>Importa y analiza canciones de tu teléfono</small></span><span class="arr">›</span></button>
+    <button class="menu-btn" data-go="settings"><span><b>AJUSTES</b><small>Volumen, calibración de latencia y datos</small></span><span class="arr">›</span></button>
+    <div class="label">PRÓXIMAS FASES</div>
+    <div class="chips"><span class="chip">Historia · Fase 5</span><span class="chip">Supervivencia</span><span class="chip">Concierto</span><span class="chip">Colección</span><span class="chip">Tienda</span><span class="chip">Dios Supremo</span></div>
+    <p class="small" style="text-align:center">Prototipo · Fase 1 · v0.1</p>
+  </div>
+</section>
+
+<!-- PREPARACIÓN (arcade / batalla) -->
+<section id="s-setup" class="screen hidden">
+  <div class="wrap">
+    <div class="topbar"><button class="back" data-go="menu" aria-label="Volver">‹</button><h3 id="setupTitle">BATALLA</h3><span></span></div>
+    <div class="label">ELIGE TU DIOS</div>
+    <div class="chars" id="chars"></div>
+    <div class="sheet" id="sheet"></div>
+    <div class="locked" id="locked"></div>
+    <div id="rivalBox"></div>
+    <div class="label">CANCIÓN</div>
+    <div class="songs" id="songs"></div>
+    <button class="btn" data-go="library">+ Importar canción de mi teléfono</button>
+    <div class="label">DIFICULTAD</div>
+    <div class="seg" id="diffs"></div>
+    <button class="big" id="startBtn">¡AL ESCENARIO!</button>
+    <div class="best" id="bestTxt"></div>
+  </div>
+</section>
+
+<!-- BIBLIOTECA -->
+<section id="s-library" class="screen hidden">
+  <div class="wrap">
+    <div class="topbar"><button class="back" data-back aria-label="Volver">‹</button><h3>MI MÚSICA</h3><span></span></div>
+    <div class="note">Tus canciones se analizan en este teléfono. No se suben ni se comparten. Funcionan archivos sin protección DRM: MP3, WAV, M4A/AAC y FLAC (según tu teléfono). Spotify, Apple Music y YouTube Music no permiten usar su audio en otras apps.</div>
+    <label class="upload">+ Elegir canción del teléfono<input type="file" id="fileIn" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg"></label>
+    <div class="status" id="libStatus"></div>
+    <div id="libErr"></div>
+    <div class="lib" id="libList"></div>
+  </div>
+</section>
+
+<!-- AJUSTES -->
+<section id="s-settings" class="screen hidden">
+  <div class="wrap">
+    <div class="topbar"><button class="back" data-go="menu" aria-label="Volver">‹</button><h3>AJUSTES</h3><span></span></div>
+    <div class="set"><label for="volM">Volumen de música <span id="volMv"></span></label><input type="range" id="volM" min="0" max="1" step="0.05">
+      <label for="volS">Volumen de efectos <span id="volSv"></span></label><input type="range" id="volS" min="0" max="1" step="0.05"></div>
+    <div class="set"><label>Calibración de latencia <span id="offV"></span></label>
+      <p class="small" style="margin:0">Si las notas se sienten adelantadas o atrasadas, calibra con los audífonos o bocina que vas a usar.</p>
+      <input type="range" id="offR" min="-250" max="250" step="5" aria-label="Ajuste fino de latencia en milisegundos">
+      <button class="btn" data-go="calib">Calibrar con el ritmo</button></div>
+    <div class="set">
+      <label class="toggle">Vibración al acertar<input type="checkbox" id="vib"></label>
+      <label class="toggle">Reducir efectos visuales<input type="checkbox" id="rfx"></label></div>
+    <div class="set"><label>Datos guardados</label>
+      <p class="small" style="margin:0">El progreso se guarda solo en este dispositivo.</p>
+      <button class="btn" id="resetBtn">Borrar progreso y ajustes</button>
+      <div id="resetConfirm" class="hidden acts"><span class="small">¿Seguro? No se puede deshacer.</span><button class="mini" id="resetYes">Sí, borrar</button><button class="mini" id="resetNo">Cancelar</button></div></div>
+    <p class="small">Arte de Baco y Anubis: documento de diseño ROCK GODS v1. Música de la pista demo: original, sintetizada en el juego.</p>
+  </div>
+</section>
+
+<!-- CALIBRACIÓN -->
+<section id="s-calib" class="screen hidden">
+  <div class="wrap" style="text-align:center">
+    <div class="topbar"><button class="back" data-go="settings" aria-label="Volver">‹</button><h3>CALIBRAR</h3><span></span></div>
+    <p style="margin:0;font-weight:700">Escucha el clic y toca el círculo justo cuando suene. Guíate por el oído, no por la vista.</p>
+    <button class="pad" id="pad">TOCA</button>
+    <div class="small" id="calCount">Pulsa “Empezar”</div>
+    <div class="cal-res" id="calRes"></div>
+    <button class="big" id="calStart">EMPEZAR</button>
+    <button class="btn hidden" id="calSave">Guardar este ajuste</button>
+  </div>
+</section>
+
+<!-- VS + DIÁLOGO -->
+<section id="s-vs" class="screen hidden">
+  <div class="vs-art"><div class="l" id="vsL"></div><div class="r" id="vsR"></div></div>
+  <div class="vs-names"><div><b id="vsPn"></b><small id="vsPt"></small></div><div style="text-align:right"><b id="vsRn"></b><small id="vsRt"></small></div></div>
+  <div class="vs-word fire">VS</div>
+  <div class="dialog"><div id="vsBubble"></div><button class="big" id="vsNext">SIGUIENTE ›</button></div>
+</section>
+
+<!-- PAUSA -->
+<section id="s-pause" class="screen dim hidden">
+  <div class="wrap" style="max-width:320px">
+    <h2 class="chrome">PAUSA</h2>
+    <button class="btn" id="resumeBtn">▶ Continuar</button>
+    <button class="btn" id="restartBtn">↻ Reiniciar</button>
+    <button class="btn" id="quitBtn">☰ Salir al menú</button>
+  </div>
+</section>
+
+<!-- DERROTA POR ENERGÍA -->
+<section id="s-over" class="screen dim hidden">
+  <div class="wrap" style="max-width:360px">
+    <h2 style="color:var(--bad);text-shadow:0 0 20px rgba(255,0,0,.5),0 4px 0 #400" id="overTitle">¡ABUCHEADO!</h2>
+    <div id="overBody"></div>
+    <button class="big" id="retryBtn">↻ REINTENTAR</button>
+    <button class="btn" data-go="menu">☰ Menú</button>
+  </div>
+</section>
+
+<!-- RESULTADOS -->
+<section id="s-results" class="screen dim hidden">
+  <div class="wrap" id="resBody" style="max-width:440px"></div>
+</section>
+
+<div id="toast" class="hidden"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

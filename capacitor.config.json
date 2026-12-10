@@ -1,0 +1,12 @@
+{
+	"appId": "mx.rockgods.game",
+	"appName": "ROCK GODS",
+	"webDir": "www",
+	"android": {
+		"backgroundColor": "#0b070c"
+	},
+	"ios": {
+		"backgroundColor": "#0b070c",
+		"contentInset": "never"
+	}
+}

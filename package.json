@@ -1,0 +1,18 @@
+{
+  "name": "rock-gods",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ROCK GODS: El Ascenso de los Dioses del Rock · prototipo Fase 1",
+  "scripts": {
+    "serve": "cd www && python3 -m http.server 8080",
+    "sync": "npx cap sync",
+    "android": "npx cap open android",
+    "ios": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
+  }
+}

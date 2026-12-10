@@ -1,0 +1,159 @@
+/* ROCK GODS · estilos de interfaz (pantallas DOM sobre el canvas del juego)
+   VOZ: cartel de concierto de metal, cómic, fuego y metal pulido
+   IDEA: póster de gira pegado en la cochera; los botones son placas de metal
+   COLOR: negro carbón, oro fundido, acentos por personaje (naranja Baco, púrpura/oro Anubis)
+   TIPO: Metal Mania para títulos, sistema para texto */
+@font-face{font-family:"Metal Mania";src:url(../fonts/MetalMania.woff2) format("woff2");font-display:swap}
+:root{--bg:#0b070c;--ink:#f4ecf6;--mut:#a99bb0;--gold1:#ffe27a;--gold2:#ff9d1e;--gold3:#b33a00;--line:#3a2a40;--card:#160e19;--baco:#ff8a1e;--anubis:#ffc21e;--ok:#39e07a;--bad:#ff4b4b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+canvas#game{position:fixed;inset:0;display:block;touch-action:none}
+#probe{position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;z-index:5;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 22px);
+  background:radial-gradient(ellipse at 50% 0%,rgba(150,40,10,.32),transparent 60%),linear-gradient(180deg,rgba(11,7,12,.86),rgba(11,7,12,.97))}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.dim{background:rgba(5,2,8,.82);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center}
+.dim .wrap{align-items:center;text-align:center}
+h1,h2,h3{margin:0;font-family:"Metal Mania",Impact,"Arial Black",sans-serif;font-weight:400;letter-spacing:1px;line-height:1.05}
+h2{font-size:clamp(34px,10vw,54px)}
+h3{font-size:20px;color:var(--gold1)}
+.label{font-size:12px;letter-spacing:2px;color:var(--mut);font-weight:800;margin-top:4px}
+.small{font-size:12.5px;color:var(--mut)}
+.fire{background:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a0a00) drop-shadow(0 0 14px rgba(255,120,0,.45))}
+.chrome{background:linear-gradient(180deg,#fff 0%,#c9ccd6 45%,#5d6170 52%,#eef0f5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000)}
+
+/* logo */
+.logo{text-align:center;margin:clamp(6px,3vh,28px) 0 4px}
+.logo .rg{display:block;font-size:clamp(58px,19vw,104px);line-height:.9}
+.logo .sub{display:block;margin-top:6px;font-family:system-ui,sans-serif;font-weight:900;font-size:clamp(11px,3.2vw,14px);letter-spacing:3px;color:#ffb37a}
+.profile{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.lvl{font-family:"Metal Mania",Impact,sans-serif;font-size:22px;color:var(--gold1)}
+.xpbar{height:8px;border-radius:4px;background:#2a1d30;overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold1))}
+.res{font-weight:900;font-size:13px;white-space:nowrap}.res b{color:var(--gold1)}
+
+/* botones */
+button{font:inherit;color:inherit}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 18px;border-radius:12px;border:2px solid #574560;background:linear-gradient(180deg,#2a1d30,#140d17);font-weight:900;font-size:17px;cursor:pointer;width:100%}
+.btn:active{transform:translateY(2px)}
+.btn:focus-visible,.card:focus-visible,.seg button:focus-visible{outline:3px solid var(--gold1);outline-offset:2px}
+.big{min-height:62px;font-family:"Metal Mania",Impact,sans-serif;font-weight:400;font-size:clamp(24px,7vw,32px);letter-spacing:1px;color:#1a0500;border:0;border-radius:14px;cursor:pointer;width:100%;
+  background:linear-gradient(180deg,#fff17a,var(--gold2) 60%,#c23000);box-shadow:0 5px 0 #6b1300,0 0 26px rgba(255,90,0,.45)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #6b1300}
+.menu-btn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;min-height:66px;padding:12px 16px;border-radius:14px;border:2px solid #4b3a55;background:linear-gradient(180deg,#24182a,#120b15);cursor:pointer;width:100%}
+.menu-btn b{display:block;font-family:"Metal Mania",Impact,sans-serif;font-weight:400;font-size:26px;letter-spacing:1px;color:#fff}
+.menu-btn small{color:var(--mut);font-weight:600;font-size:12.5px}
+.menu-btn .arr{font-size:22px;color:var(--gold2);font-weight:900}
+.menu-btn.primary{border-color:var(--gold2);background:linear-gradient(180deg,#3a1508,#160a0c);box-shadow:0 0 22px rgba(255,120,0,.25)}
+.menu-btn.primary b{color:var(--gold1)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 10px;border-radius:999px;border:1px dashed #4b3a55;color:#8c7f93;font-size:12px;font-weight:800}
+.topbar{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center}
+.topbar h3{text-align:center;font-size:26px}
+.back{width:48px;height:48px;border-radius:12px;border:2px solid #4b3a55;background:#150d18;font-size:22px;font-weight:900;cursor:pointer}
+
+/* personajes */
+.chars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{position:relative;border-radius:14px;border:2px solid var(--line);background:var(--card);overflow:hidden;cursor:pointer;padding:0;text-align:left}
+.card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 12%}
+.card .nm{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 8px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.92))}
+.card .nm b{display:block;font-family:"Metal Mania",Impact,sans-serif;font-weight:400;font-size:24px;letter-spacing:1px}
+.card .nm small{font-weight:700;font-size:11.5px;color:#ddd}
+.card.sel{border-color:var(--c,var(--gold2));box-shadow:0 0 0 1px var(--c),0 0 22px var(--c)}
+.card .tag{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:900;background:rgba(0,0,0,.75);color:var(--gold1)}
+.locked{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lk{border:1px dashed #4b3a55;border-radius:10px;padding:8px 4px;text-align:center;font-size:10.5px;font-weight:800;color:#8c7f93;line-height:1.2}
+.lk b{display:block;font-size:11px;color:var(--c);overflow-wrap:anywhere}
+.sheet{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;display:grid;gap:8px}
+.stat{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#d9cfe0}
+.pips{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.pips i{height:9px;border-radius:2px;background:#2a1d30;transform:skewX(-14deg)}.pips i.on{background:var(--c)}
+.ability b{color:var(--c);font-family:"Metal Mania",Impact,sans-serif;font-weight:400;font-size:19px;letter-spacing:.5px}
+.ability p{margin:2px 0 0;font-size:13px;color:#d9cfe0}
+.rival{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.rival img{width:48px;height:48px;border-radius:50%;border:2px solid var(--c);object-fit:cover}
+.rival b{font-family:"Metal Mania",Impact,sans-serif;font-weight:400;font-size:20px;color:var(--c)}
+
+/* canciones */
+.songs{display:grid;gap:8px}
+.song{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;text-align:left}
+.song b{font-size:16px}.song small{color:var(--mut);font-weight:600;font-size:12px;grid-column:1}
+.song .meta{grid-row:1/3;grid-column:2;text-align:right;font-weight:800;font-size:12px;color:#d9cfe0;white-space:nowrap}
+.song.sel{border-color:var(--gold2);background:linear-gradient(180deg,#2f1410,#160a0c)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:#150d18;font-weight:900;font-size:15px;cursor:pointer;color:#cbbfd1}
+.seg button small{display:block;font-size:10.5px;font-weight:700;color:#8c7f93}
+.seg button.sel{border-color:#fff;color:#fff;background:linear-gradient(180deg,#3d0a10,#1b0508)}
+.best{text-align:center;font-weight:800;color:var(--gold1);font-size:13px;min-height:18px}
+
+/* biblioteca y ajustes */
+.note{padding:10px 12px;border-radius:10px;border:1px solid #2f4a33;background:#0f1a11;color:#bfe7c4;font-size:12.5px;font-weight:600}
+.upload{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:12px;border:2px dashed #6b5a73;color:#efe2f4;font-weight:900;cursor:pointer}
+.upload input{display:none}
+.status{display:flex;align-items:center;gap:10px;font-weight:800;font-size:13.5px;min-height:24px}
+.err{padding:10px 12px;border-radius:10px;border:1px solid #6b2020;background:#1e0a0a;color:#ffb3b3;font-size:13px;font-weight:700}
+.lib{display:grid;gap:8px}
+.libi{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;gap:8px}
+.libi .row{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:800;color:#d9cfe0}
+.libi .row span{white-space:nowrap}
+.mini{min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid #4b3a55;background:#150d18;font-weight:800;font-size:13px;cursor:pointer}
+.mini.sel{border-color:var(--gold2);color:var(--gold1)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.set{display:grid;gap:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.set label{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold2)}
+.toggle{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:800;cursor:pointer}
+.toggle input{width:24px;height:24px;accent-color:var(--gold2)}
+.spinner{width:22px;height:22px;flex:none;border-radius:50%;border:3px solid #3a2a40;border-top-color:var(--gold2);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* calibración */
+.pad{width:min(62vw,240px);aspect-ratio:1;border-radius:50%;margin:6px auto;border:6px solid var(--gold2);background:radial-gradient(circle,#3a1508,#120b15);display:flex;align-items:center;justify-content:center;font-family:"Metal Mania",Impact,sans-serif;font-size:30px;cursor:pointer;touch-action:manipulation;transition:transform .06s}
+.pad.beat{transform:scale(1.06);box-shadow:0 0 30px rgba(255,140,0,.6)}
+.cal-res{font-family:"Metal Mania",Impact,sans-serif;font-size:34px;color:var(--gold1);text-align:center}
+
+/* VS */
+#vs{padding:0;background:#000;overflow:hidden}
+.vs-art{position:absolute;inset:0}
+.vs-art .l,.vs-art .r{position:absolute;top:0;bottom:0;width:62%;background-size:cover;background-position:50% 10%}
+.vs-art .l{left:0;clip-path:polygon(0 0,100% 0,62% 100%,0 100%);animation:inL .45s ease-out}
+.vs-art .r{right:0;clip-path:polygon(38% 0,100% 0,100% 100%,0 100%);animation:inR .45s ease-out}
+@keyframes inL{from{transform:translateX(-60%)}}@keyframes inR{from{transform:translateX(60%)}}
+.vs-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1) 40%,rgba(0,0,0,.92) 78%)}
+.vs-word{-webkit-text-stroke:3px #2a0800;position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-family:"Metal Mania",Impact,sans-serif;font-size:clamp(70px,24vw,130px);z-index:2;animation:pop .5s .3s both}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+.vs-names{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);display:flex;justify-content:space-between;padding:0 14px;z-index:2}
+.vs-names b{font-family:"Metal Mania",Impact,sans-serif;font-weight:400;font-size:clamp(26px,8vw,40px);text-shadow:0 3px 0 #000,0 0 14px #000}
+.vs-names small{display:block;font-size:11px;font-weight:800;color:#ddd;text-shadow:0 1px 3px #000}
+.dialog{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:3;max-width:560px;margin:0 auto;display:grid;gap:10px}
+.bubble{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;padding:12px;border-radius:14px;border:2px solid var(--c);background:rgba(10,6,12,.92)}
+.bubble img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--c)}
+.bubble b{font-family:"Metal Mania",Impact,sans-serif;font-weight:400;font-size:19px;color:var(--c)}
+.bubble p{margin:2px 0 0;font-weight:700;font-size:15px}
+
+/* resultados */
+.rank{font-family:"Metal Mania",Impact,sans-serif;font-size:96px;line-height:1}
+.score{font-family:"Metal Mania",Impact,sans-serif;font-size:44px;line-height:1}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.grid4 div{padding:8px 4px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:11px;font-weight:900}
+.grid4 b{display:block;font-size:20px}
+.rewards{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.rewards span{padding:6px 10px;border-radius:999px;background:#2a1508;border:1px solid #7a3a10;font-weight:900;font-size:13px;color:var(--gold1);white-space:nowrap}
+table.rt{width:100%;border-collapse:collapse;font-size:13px;font-weight:800}
+table.rt th{color:var(--mut);font-size:11px;text-align:right;padding:4px}
+table.rt td{padding:7px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+table.rt td:first-child,table.rt th:first-child{text-align:left;white-space:normal}
+.win-p{color:var(--ok)}.win-r{color:var(--bad)}
+.duel-face{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid var(--c);box-shadow:0 0 26px var(--c)}
+.quote{font-style:italic;font-weight:700;color:#e8dcef}
+
+/* botones de juego */
+#pauseBtn,#powerBtn{position:fixed;z-index:4;border-radius:50%;cursor:pointer;touch-action:manipulation}
+#pauseBtn{top:calc(env(safe-area-inset-top) + 8px);right:10px;width:48px;height:48px;border:2px solid rgba(255,255,255,.35);background:rgba(20,10,24,.75);font-weight:900;font-size:16px;letter-spacing:-2px}
+#powerBtn{right:10px;width:54px;height:54px;border:3px solid #fff;font-weight:900;font-size:11px;letter-spacing:.5px;color:#fff;text-shadow:0 1px 2px #000;
+  background:conic-gradient(var(--pc,#ffd83b) calc(var(--p,0)*1turn),rgba(30,18,34,.85) 0)}
+#powerBtn:disabled{opacity:.55}
+#powerBtn.ready{animation:glow .7s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 22px var(--pc,#ffd83b),0 0 6px #fff}}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);z-index:20;padding:10px 16px;border-radius:10px;background:#1e0a0a;border:1px solid #6b2020;color:#ffd0d0;font-weight:800;font-size:13px;max-width:90vw;text-align:center}

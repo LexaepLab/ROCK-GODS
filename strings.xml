@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ROCK GODS</string>
+    <string name="title_activity_main">ROCK GODS</string>
+    <string name="package_name">mx.rockgods.game</string>
+    <string name="custom_url_scheme">mx.rockgods.game</string>
+</resources>
